@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CLI Sessions</title>
+    <link rel="icon" href="/icons.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside id="sidebar">
+      <header class="brand">
+        <span class="terminal"><i data-icon="SquareTerminal"></i></span>CLI Sessions
+        <button id="closeMenu" class="mobile icon" title="关闭菜单"><i data-icon="X"></i></button>
+      </header>
+      <h3>会话来源</h3>
+      <nav id="providers" aria-label="会话来源"></nav>
+      <div class="divider"></div>
+      <h3>
+        工作目录
+        <button class="icon" id="choose" title="选择或输入固定路径">
+          <i data-icon="SlidersHorizontal"></i>
+        </button>
+      </h3>
+      <div id="scope"></div>
+      <nav id="folders" aria-label="工作目录"></nav>
+      <footer>
+        <span class="status"></span>本地只读<button id="theme" class="icon" title="切换明暗主题">
+          <i data-icon="Moon"></i>
+        </button>
+      </footer>
+    </aside>
+    <button id="shade" aria-label="关闭菜单"></button>
+    <section id="middle">
+      <header class="bar">
+        <button id="menu" class="mobile icon" title="筛选来源和目录"><i data-icon="Menu"></i></button>
+        <strong>会话列表</strong><span id="count"></span>
+        <button id="refresh" class="icon" title="重新读取本机会话"><i data-icon="RefreshCw"></i></button>
+      </header>
+      <label class="search"
+        ><i data-icon="Search"></i>
+        <input
+          id="search"
+          type="search"
+          placeholder="搜索对话、路径或 ID"
+          aria-label="搜索对话、路径或 ID"
+          autocomplete="off"
+        /><kbd>/</kbd>
+      </label>
+      <div id="filters"></div>
+      <div id="warning" role="status"></div>
+      <div id="list"><div class="blank">正在读取本机会话…</div></div>
+    </section>
+    <main>
+      <header class="bar">
+        <button class="mobile icon" id="back" title="返回列表"><i data-icon="ArrowLeft"></i></button>
+        <span id="crumb">会话详情</span>
+        <div class="pager">
+          <span id="position"></span>
+          <button id="prev" class="icon" title="上一条会话 ↑"><i data-icon="ChevronLeft"></i></button>
+          <button id="next" class="icon" title="下一条会话 ↓"><i data-icon="ChevronRight"></i></button>
+        </div>
+      </header>
+      <article id="detail"></article>
+    </main>
+    <dialog id="picker" aria-label="固定工作目录">
+      <header>
+        固定工作目录<button id="closePicker" class="icon" title="关闭"><i data-icon="X"></i></button>
+      </header>
+      <input
+        id="directory"
+        type="text"
+        placeholder="输入绝对路径或 ~/，也可搜索目录名"
+        aria-label="目录名或绝对路径"
+        autocomplete="off"
+      />
+      <div id="options"></div>
+      <label><input id="nested" type="checkbox" checked /> 包含子目录</label>
+      <button class="primary" id="apply">固定并筛选</button>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
