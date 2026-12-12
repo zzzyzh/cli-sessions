@@ -508,6 +508,7 @@ h1 {
 }
 .command header {
   padding: 12px 18px;
+  flex-wrap: wrap;
   color: #b9c7d3;
   font-size: 13px;
   font-weight: 500;
@@ -527,6 +528,32 @@ h1 {
 .copy:hover {
   background: #ffffff1f;
   color: white;
+}
+#resume {
+  margin-left: 0;
+  background: #83e2c8;
+  color: #102f29;
+  font-weight: 600;
+}
+#resume:hover:not(:disabled) {
+  background: #a3f3da;
+}
+#launchStatus:not(:empty) {
+  color: var(--accent);
+  margin-top: 10px;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  .command header {
+    gap: 6px;
+    padding: 10px;
+  }
+  .command header > svg {
+    display: none;
+  }
+  .copy {
+    padding: 6px 7px;
+  }
 }
 .command pre {
   margin: 0;

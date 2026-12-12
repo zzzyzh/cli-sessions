@@ -61,7 +61,7 @@ class AppTests(unittest.TestCase):
                     self.assertEqual(response.status, status)
                     if status == 200:
                         self.assertEqual(response.getheader("Cache-Control"), "no-store")
-                        self.assertEqual(json.loads(response.read()), {"sessions": []})
+                        self.assertEqual(json.loads(response.read())["sessions"], [])
                     conn.close()
             finally:
                 server.shutdown()

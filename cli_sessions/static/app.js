@@ -48,6 +48,7 @@ let home = "",
   query = "",
   userOnly = false;
 let pinKey, toastTimer, matchIndex;
+let warpToken = "", opening = false;
 function toast(message) {
   $("toast").textContent = message;
   clearTimeout(toastTimer);
@@ -274,12 +275,17 @@ function renderDetail() {
         "</span></button>",
     )
     .join("");
+  const resumeButton = warpToken
+    ? '<button id="resume" class="copy" ' + (opening ? "disabled" : "") +
+      ' title="在 Warp 新标签页恢复此会话">' + icon("ArrowUpRight") +
+      (s.missing ? "选择目录并恢复" : "在 Warp 恢复") + "</button>"
+    : "";
   const command = s.command
     ? '<div class="command"><header>' +
       icon("SquareTerminal") +
       '恢复命令<button class="copy" data-copy="command">' +
       icon("Copy") +
-      "复制命令</button></header><pre><b>$</b><span>" +
+      "复制命令</button>" + resumeButton + "</header><pre><b>$</b><span>" +
       esc(s.command).replace(/^(cd|codex|cursor-agent|agy) /gm, "<em>$1</em> ") +
       "</span></pre></div>"
     : '<div class="notice">会话 ID 或路径含异常字符，无法生成恢复命令。</div>';
@@ -298,6 +304,10 @@ function renderDetail() {
     icon("Copy") +
     "</button></div>" +
     command +
+    (s.missing ? '<div class="notice">原工作目录不可用。' +
+      (warpToken ? '请选择项目现在的位置，本次选择不会改写历史记录。' : '请先切换到新目录再执行恢复命令。') +
+      '</div>' : "") +
+    '<div id="launchStatus" role="status"></div>' +
     (s.note ? '<div class="notice">' + esc(s.note) + "</div>" : "") +
     '<header class="history"><strong>对话记录</strong><span>' +
     s.turns +
@@ -362,6 +372,32 @@ function jump(delta) {
   hits[matchIndex].scrollIntoView({ block: "center" });
   $("hitCount").textContent = matchIndex + 1 + " / " + hits.length;
 }
+async function resume(s) {
+  if (opening || !warpToken) return;
+  const status = $("launchStatus");
+  opening = true;
+  $("resume").disabled = true;
+  status.textContent = s.missing ? "请在系统窗口中选择项目目录…" : "正在打开 Warp…";
+  try {
+    const response = await fetch("/api/resume", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CLI-Sessions": warpToken },
+      body: JSON.stringify({ provider: s.provider, id: s.id, choose: !!s.missing }),
+    });
+    if (response.status === 403) {
+      status.textContent = "服务已重启，请刷新列表后重试。";
+      return;
+    }
+    const { message } = await response.json();
+    status.textContent = response.ok ? "" : message;
+    if (response.ok || !status.isConnected) toast(message);
+  } catch {
+    status.textContent = "连接本地服务失败，请检查服务或手动复制命令。";
+  } finally {
+    opening = false;
+    if ($("resume")) $("resume").disabled = false;
+  }
+}
 async function copyValue(id) {
   const text = ["id", "command"].includes(id) ? selected[id] : selected.messages[Number(id)][1];
   try {
@@ -384,6 +420,7 @@ document.addEventListener("click", (ev) => {
     document.body.classList.remove("menu", "reading");
     update();
   } else if ("copy" in d) copyValue(d.copy);
+  else if (button.id === "resume") resume(selected);
   else if ("expand" in d) {
     button.previousElementSibling.innerHTML = highlight(selected.messages[Number(d.expand)][1]);
     button.remove();
@@ -483,6 +520,7 @@ async function load() {
     if (!res.ok) throw Error();
     const data = await res.json();
     sessions = data.sessions;
+    warpToken = data.warpToken || "";
     home = data.home;
     root = data.root;
     if (!pinKey) {

@@ -39,7 +39,7 @@ def main():
             print("  " + (s.command.replace("\n", " ") or "无法生成恢复命令"))
         return
     try:
-        server = make_server(args.port, lambda: payload(home, root, args.exact))
+        server = make_server(args.port, lambda resume=None: payload(home, root, args.exact, resume=resume))
     except OSError as exc:
         parser.error(f"本地服务启动失败（{exc}），可使用 --port 8791 更换端口")
     with server:
