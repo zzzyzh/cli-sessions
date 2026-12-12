@@ -2,7 +2,7 @@
 
 # CLI Sessions
 
-**按项目和关键词找回 CLI 会话，在 Warp 中一键继续对话。**
+**按项目和关键词找回 CLI 会话，在 Warp 或 macOS 终端中一键继续对话。**
 
 Codex CLI · agy (Antigravity CLI) · Cursor Agent
 
@@ -12,7 +12,7 @@ Codex CLI · agy (Antigravity CLI) · Cursor Agent
 
 ---
 
-记得上周讨论过「导出 PDF」，却忘了当时用的是哪个 CLI？在搜索框输入这几个字，按项目目录缩小范围，再读几轮对话就能确认。选中会话，点击「在 Warp 恢复」，就能在新标签页回到原工作目录并继续对话。
+记得上周讨论过「导出 PDF」，却忘了当时用的是哪个 CLI？在搜索框输入这几个字，按项目目录缩小范围，再读几轮对话就能确认。选中会话并点击恢复按钮，终端会回到原工作目录并继续对话。
 
 ![CLI Sessions 会话检索与恢复界面，使用虚构示例数据](docs/preview.png)
 
@@ -60,7 +60,9 @@ python3 -m cli_sessions --list --path . --search "测试"
 ## 恢复会话
 
 1. 选中会话，核对对话内容、工作目录和 ID。
-2. 在 macOS 上点击 **「在 Warp 恢复」**，Warp 会新开一个 **Terminal 模式** 的标签页，进入工作目录并执行对应命令。此操作不改变 Warp 的全局默认模式。需要安装支持 [Tab Config 深链接](https://docs.warp.dev/terminal/windows/tab-configs/) 的 Warp 正式版，且目标 CLI 在 Warp 中可用。
+2. macOS 会自动检测终端应用，按钮会显示实际使用的应用。请确保对应 CLI 在该终端中可用。
+   - **在 Warp 恢复** · 检测到 Warp 正式版时，使用 [Tab Config 深链接](https://docs.warp.dev/terminal/windows/tab-configs/) 新开一个 **Terminal 模式** 的标签页，不改变 Warp 的全局默认模式。
+   - **在 Terminal 恢复** · 未检测到 Warp 正式版时，使用 macOS 自带的「终端」和交互式登录 zsh，无需安装 Warp。
 3. 原目录不可用时，点击 **「选择目录并恢复」**，在系统弹窗中指定项目现在的位置。选择仅用于本次启动，不会改写会话记录。原 CLI 若按工作区隔离会话，可能仍需使用原目录。
 
 其他终端可以点「复制命令」并粘贴执行，也能单独复制会话 ID。
@@ -71,7 +73,7 @@ python3 -m cli_sessions --list --path . --search "测试"
 | agy | `agy --resume <ID>` |
 | Cursor Agent | `cursor-agent --resume <ID>` |
 
-点击恢复按钮后，本地服务会重新查询当前范围内的会话，根据记录生成命令。网页不能传入自定义命令或路径。服务会在 `~/.warp/tab_configs/` 写入临时配置，确认标签页进入目录或等待超时后自动清理。实际恢复结果以 Warp 中的 CLI 输出为准。
+点击恢复按钮后，本地服务会重新查询当前范围内的会话，根据记录生成命令。网页不能传入自定义命令或路径。Warp 使用 `~/.warp/tab_configs/` 下的临时配置，系统终端使用私有临时目录中的 `.command` 文件。确认进入目录或等待超时后，服务会清理临时文件。实际恢复结果以终端中的 CLI 输出为准。
 
 恢复会话需要本机仍有对应的 CLI 和会话数据。若 `cursor-agent` 已指向 Grok，而本机仍保留原版 Cursor Agent，生成的命令会使用原版程序的完整路径。
 
@@ -97,7 +99,7 @@ python3 -m cli_sessions --list --path . --search "测试"
 cli_sessions/
 ├── __main__.py    命令行入口
 ├── server.py      本地 HTTP 服务
-├── warp.py        Warp 标签页启动与工作目录选择
+├── terminal.py    终端检测、启动与工作目录选择
 ├── model.py       统一会话结构、路径处理和恢复命令
 ├── codex.py       Codex 会话读取
 ├── sources.py     agy 和 Cursor 会话读取

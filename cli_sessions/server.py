@@ -1,15 +1,14 @@
-"""Loopback session browser and same-origin Warp launcher."""
+"""Loopback session browser and same-origin terminal launcher."""
 import json
 import secrets
 import sqlite3
 import subprocess
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import warp
+from . import terminal
 from .codex import codex
 from .model import matches
 from .sources import agy, cursor
@@ -79,18 +78,18 @@ def make_server(port, load):
             except (ValueError, RecursionError):
                 return self.send_error(400)
             if not opening.acquire(blocking=False):
-                return self.reply(409, "Warp 正在打开另一个会话。")
+                return self.reply(409, "正在打开另一个会话。")
             try:
                 with lock:
                     item = load(resume=(req["provider"], req["id"]))
                 if item is None:
                     return self.reply(404, "会话已失效或超出目录范围，请刷新列表。")
-                warp.launch(item, req["choose"])
-                self.reply(200, "Warp 已进入项目并发出恢复命令。")
-            except warp.LaunchError as exc:
+                name = terminal.launch(item, req["choose"])
+                self.reply(200, f"{name} 已进入项目并发出恢复命令。")
+            except terminal.LaunchError as exc:
                 self.reply(422, str(exc))
             except (OSError, subprocess.TimeoutExpired):
-                self.reply(503, "无法启动 Warp，请检查应用、目录权限或手动复制命令。")
+                self.reply(503, "无法启动终端，请检查应用、目录权限或手动复制命令。")
             finally:
                 opening.release()
 
@@ -106,7 +105,8 @@ def make_server(port, load):
                         or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"):
                     return self.send_error(403)
                 with lock:
-                    page = dict(load(), warpToken=token if sys.platform == "darwin" else "")
+                    name = terminal.detect()
+                    page = dict(load(), terminal=name, resumeToken=token if name else "")
                     data = json.dumps(page, ensure_ascii=False).encode("utf-8", "replace")
                 mime = "application/json"
             elif path in FILES:

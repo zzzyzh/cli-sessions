@@ -48,7 +48,7 @@ let home = "",
   query = "",
   userOnly = false;
 let pinKey, toastTimer, matchIndex;
-let warpToken = "", opening = false;
+let resumeToken = "", terminalName = "", opening = false;
 function toast(message) {
   $("toast").textContent = message;
   clearTimeout(toastTimer);
@@ -275,10 +275,10 @@ function renderDetail() {
         "</span></button>",
     )
     .join("");
-  const resumeButton = warpToken
+  const resumeButton = resumeToken
     ? '<button id="resume" class="copy" ' + (opening ? "disabled" : "") +
-      ' title="在 Warp 新标签页恢复此会话">' + icon("ArrowUpRight") +
-      (s.missing ? "选择目录并恢复" : "在 Warp 恢复") + "</button>"
+      ' title="使用' + terminalName + '恢复此会话">' + icon("ArrowUpRight") +
+      (s.missing ? "选择目录并恢复" : "在 " + terminalName + " 恢复") + "</button>"
     : "";
   const command = s.command
     ? '<div class="command"><header>' +
@@ -305,7 +305,7 @@ function renderDetail() {
     "</button></div>" +
     command +
     (s.missing ? '<div class="notice">原工作目录不可用。' +
-      (warpToken ? '请选择项目现在的位置，本次选择不会改写历史记录。' : '请先切换到新目录再执行恢复命令。') +
+      (resumeToken ? '请选择项目现在的位置，本次选择不会改写历史记录。' : '请先切换到新目录再执行恢复命令。') +
       '</div>' : "") +
     '<div id="launchStatus" role="status"></div>' +
     (s.note ? '<div class="notice">' + esc(s.note) + "</div>" : "") +
@@ -373,15 +373,15 @@ function jump(delta) {
   $("hitCount").textContent = matchIndex + 1 + " / " + hits.length;
 }
 async function resume(s) {
-  if (opening || !warpToken) return;
+  if (opening || !resumeToken) return;
   const status = $("launchStatus");
   opening = true;
   $("resume").disabled = true;
-  status.textContent = s.missing ? "请在系统窗口中选择项目目录…" : "正在打开 Warp…";
+  status.textContent = s.missing ? "请在系统窗口中选择项目目录…" : "正在打开 " + terminalName + "…";
   try {
     const response = await fetch("/api/resume", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-CLI-Sessions": warpToken },
+      headers: { "Content-Type": "application/json", "X-CLI-Sessions": resumeToken },
       body: JSON.stringify({ provider: s.provider, id: s.id, choose: !!s.missing }),
     });
     if (response.status === 403) {
@@ -520,7 +520,8 @@ async function load() {
     if (!res.ok) throw Error();
     const data = await res.json();
     sessions = data.sessions;
-    warpToken = data.warpToken || "";
+    resumeToken = data.resumeToken || "";
+    terminalName = data.terminal === "Warp" ? "Warp" : "Terminal";
     home = data.home;
     root = data.root;
     if (!pinKey) {
