@@ -60,7 +60,7 @@ python3 -m cli_sessions --list --path . --search "测试"
 ## 恢复会话
 
 1. 选中会话，核对对话内容、工作目录和 ID。
-2. 在 macOS 上点击 **「在 Warp 恢复」**，Warp 会新开一个标签页，进入工作目录并执行对应命令。需要安装支持 [Tab Config 深链接](https://docs.warp.dev/terminal/windows/tab-configs/) 的 Warp 正式版，且目标 CLI 在 Warp 中可用。
+2. 在 macOS 上点击 **「在 Warp 恢复」**，Warp 会新开一个 **Terminal 模式** 的标签页，进入工作目录并执行对应命令。此操作不改变 Warp 的全局默认模式。需要安装支持 [Tab Config 深链接](https://docs.warp.dev/terminal/windows/tab-configs/) 的 Warp 正式版，且目标 CLI 在 Warp 中可用。
 3. 原目录不可用时，点击 **「选择目录并恢复」**，在系统弹窗中指定项目现在的位置。选择仅用于本次启动，不会改写会话记录。原 CLI 若按工作区隔离会话，可能仍需使用原目录。
 
 其他终端可以点「复制命令」并粘贴执行，也能单独复制会话 ID。

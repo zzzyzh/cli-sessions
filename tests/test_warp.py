@@ -18,6 +18,12 @@ def demo(path, provider="codex"):
 
 
 class WarpTests(unittest.TestCase):
+    def test_only_terminal_pane(self):
+        config = warp.tab_config(demo("/project"), "/project", "/tmp/ready")
+        self.assertEqual(config.count("[[panes]]"), 1)
+        self.assertEqual([line for line in config.splitlines() if line.startswith("type =")],
+                         ['type = "terminal"'])
+
     def test_tab_command(self):
         directory = "/projects/中文 'repo' $(echo example)"
         for source, flag in [("codex", "resume"), ("agy", "--resume"), ("cursor", "--resume")]:
